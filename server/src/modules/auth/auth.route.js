@@ -1,9 +1,6 @@
 import { Router } from "express";
-import { register, login } from "./auth.controller.js";
+import { register, login, me } from "./auth.controller.js";
+import { protect, allowRoles } from "../../middleware/auth.js";
 
 const router = Router();
-
-router.post("/register", register);
-router.post("/login", login);
-
 export default router;

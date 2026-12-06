@@ -76,3 +76,13 @@ export const loginUser = async ({ email, password }) => {
   const { password_hash, ...safeUser } = user;
   return { token, user: safeUser };
 };
+export const getUserById = async (id) => {
+  const result = await pool.query(
+    "SELECT id, full_name, email, role FROM users WHERE id = $1",
+    [id]
+  );
+  if (result.rows.length === 0) {
+    throw new AppError("User not found", 404);
+  }
+  return result.rows[0];
+};
