@@ -15,6 +15,9 @@ import studentRoutes from "./modules/students/students.route.js";
 import internshipRoutes from "./modules/internships/internships.route.js";
 import analyticsRoutes from "./modules/analytics/analytics.route.js";
 import adminRoutes from "./modules/admin/admin.route.js";
+import cvRoutes from "./modules/cv/cv.route.js";
+import matchingRoutes from "./modules/matching/matching.route.js";
+import mockRoutes from "./modules/mock/mock.route.js";
 
 const app = express();
 const port = process.env.PORT || 5000;
@@ -35,6 +38,9 @@ app.use("/api/students", studentRoutes);
 app.use("/api/internships", internshipRoutes);
 app.use("/api/analytics", analyticsRoutes);
 app.use("/api/admin", adminRoutes);
+app.use("/api/cv", cvRoutes);
+app.use("/api/matching", matchingRoutes);
+app.use("/api/mock", mockRoutes);
 app.use(notFound);
 app.use(errorHandler);
 
