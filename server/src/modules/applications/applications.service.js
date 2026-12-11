@@ -168,6 +168,14 @@ export const listApplicantsForJob = async (employerId, jobId, query) => {
     params.push(`%${query.q}%`);
     conditions.push(`(u.full_name ILIKE $${params.length} OR u.email ILIKE $${params.length})`);
   }
+  if (query.skill) {
+    params.push(query.skill);
+    conditions.push(
+      `EXISTS (SELECT 1 FROM student_skills ss JOIN skills s ON s.id = ss.skill_id
+               WHERE ss.student_id = a.student_id AND LOWER(s.name) = LOWER($${params.length}))`
+    );
+  }
+  
 
   const result = await pool.query(
     `${APPLICATION_SELECT} WHERE ${conditions.join(" AND ")} ORDER BY a.applied_at DESC`,

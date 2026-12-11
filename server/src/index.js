@@ -11,6 +11,7 @@ import notificationRoutes from "./modules/notifications/notifications.route.js";
 import interviewRoutes from "./modules/interviews/interviews.route.js";
 import offerRoutes from "./modules/offers/offers.route.js";
 import { sendDeadlineReminders } from "./modules/notifications/notifications.service.js";
+import studentRoutes from "./modules/students/students.route.js";
 
 const app = express();
 const port = process.env.PORT || 5000;
@@ -27,6 +28,7 @@ app.use("/api/applications", applicationRoutes);
 app.use("/api/notifications", notificationRoutes);
 app.use("/api/interviews", interviewRoutes);
 app.use("/api/offers", offerRoutes);
+app.use("/api/students", studentRoutes);
 app.use(notFound);
 app.use(errorHandler);
 
