@@ -13,6 +13,8 @@ import offerRoutes from "./modules/offers/offers.route.js";
 import { sendDeadlineReminders } from "./modules/notifications/notifications.service.js";
 import studentRoutes from "./modules/students/students.route.js";
 import internshipRoutes from "./modules/internships/internships.route.js";
+import analyticsRoutes from "./modules/analytics/analytics.route.js";
+import adminRoutes from "./modules/admin/admin.route.js";
 
 const app = express();
 const port = process.env.PORT || 5000;
@@ -31,6 +33,8 @@ app.use("/api/interviews", interviewRoutes);
 app.use("/api/offers", offerRoutes);
 app.use("/api/students", studentRoutes);
 app.use("/api/internships", internshipRoutes);
+app.use("/api/analytics", analyticsRoutes);
+app.use("/api/admin", adminRoutes);
 app.use(notFound);
 app.use(errorHandler);
 
