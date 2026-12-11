@@ -7,6 +7,10 @@ import companyRoutes from "./modules/companies/companies.route.js";
 import jobRoutes from "./modules/jobs/jobs.route.js";
 import { notFound, errorHandler } from "./middleware/errorHandler.js";
 import applicationRoutes from "./modules/applications/applications.route.js";
+import notificationRoutes from "./modules/notifications/notifications.route.js";
+import interviewRoutes from "./modules/interviews/interviews.route.js";
+import offerRoutes from "./modules/offers/offers.route.js";
+import { sendDeadlineReminders } from "./modules/notifications/notifications.service.js";
 
 const app = express();
 const port = process.env.PORT || 5000;
@@ -20,9 +24,14 @@ app.use("/api/auth", authRoutes);
 app.use("/api/companies", companyRoutes);
 app.use("/api/jobs", jobRoutes);
 app.use("/api/applications", applicationRoutes);
+app.use("/api/notifications", notificationRoutes);
+app.use("/api/interviews", interviewRoutes);
+app.use("/api/offers", offerRoutes);
 app.use(notFound);
 app.use(errorHandler);
 
 app.listen(port, () => {
   console.log(`App is listening on port:${port}`);
 });
+setInterval(() => sendDeadlineReminders().catch(console.error), 60 * 60 * 1000);
+sendDeadlineReminders().catch(console.error);

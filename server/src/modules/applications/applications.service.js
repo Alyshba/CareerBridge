@@ -1,14 +1,16 @@
 import pool from "../../config/db.js";
 import AppError from "../../utils/AppError.js";
 import { logAction } from "../../utils/audit.js";
+import { notify } from "../../utils/notify.js";
 
 // F10: allowed moves in the hiring pipeline
+// Other moves happen elsewhere: interview (scheduling), offered (offer upload), hired (offer accepted)
 const TRANSITIONS = {
   applied: ["screening", "shortlisted", "rejected"],
   screening: ["shortlisted", "rejected"],
-  shortlisted: ["interview", "rejected"],
-  interview: ["offered", "rejected"],
-  offered: ["hired", "rejected"],
+  shortlisted: ["rejected"],
+  interview: ["rejected"],
+  offered: ["rejected"],
 };
 const WITHDRAWABLE = ["applied", "screening", "shortlisted", "interview", "offered"];
 
@@ -23,7 +25,7 @@ const APPLICATION_SELECT = `
   JOIN users u ON u.id = a.student_id`;
 
 // saves the new status, the history row and the audit log together
-const applyStatus = async (client, applicationId, oldStatus, newStatus, userId, note) => {
+export const applyStatus = async (client, applicationId, oldStatus, newStatus, userId, note) => {
   await client.query(
     "UPDATE applications SET status = $1, updated_at = NOW() WHERE id = $2",
     [newStatus, applicationId]
@@ -35,6 +37,18 @@ const applyStatus = async (client, applicationId, oldStatus, newStatus, userId, 
   );
   await logAction(userId, "application_status_changed", "application", applicationId,
     { from: oldStatus, to: newStatus }, client);
+
+  const info = await client.query(
+    `SELECT a.student_id, j.title FROM applications a
+     JOIN job_postings j ON j.id = a.job_id WHERE a.id = $1`,
+    [applicationId]
+  );
+  const { student_id, title } = info.rows[0];
+  if (student_id !== userId) {
+    await notify(student_id, "application_status",
+      `Your application for "${title}" is now ${newStatus}`,
+      `/applications/${applicationId}`, client);
+  }
 };
 
 // F8 + F9: apply with CV and cover letter, no duplicates
