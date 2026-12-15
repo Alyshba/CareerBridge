@@ -1,9 +1,9 @@
-import fs from "fs/promises";
 import path from "path";
 import pdfParse from "pdf-parse/lib/pdf-parse.js";
 import mammoth from "mammoth";
 import pool from "../../config/db.js";
 import AppError from "../../utils/AppError.js";
+import { saveFile } from "../../utils/upload.js";
 
 const DEGREE = /\b(bachelor|master|bscs|bsse|bsc|msc|mphil|ph\.?d|intermediate|f\.?sc|matric|diploma|a-levels?|o-levels?)\b/i;
 const INSTITUTION = /\b(university|college|institute|academy)\b/i;
@@ -14,23 +14,32 @@ const escapeRegex = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 const hasWord = (text, word) =>
   new RegExp(`(^|[^a-z0-9+#])${escapeRegex(word.toLowerCase())}($|[^a-z0-9+#])`).test(text);
 
+
 const extractText = async (cvPath) => {
-  const filePath = path.resolve("uploads", path.basename(cvPath));
-  let buffer;
-  try {
-    buffer = await fs.readFile(filePath);
-  } catch {
-    throw new AppError("CV file was not found on the server. Upload it again.", 404);
+  const id = path.basename(cvPath);
+
+  const result = await pool.query(
+    "SELECT extension, data FROM files WHERE id = $1",
+    [id]
+  );
+
+  const file = result.rows[0];
+
+  if (!file) {
+    throw new AppError("CV file was not found. Upload it again.", 404);
   }
-  const ext = path.extname(filePath).toLowerCase();
-  if (ext === ".pdf") {
-    return (await pdfParse(buffer)).text;
+
+  if (file.extension === ".pdf") {
+    return (await pdfParse(file.data)).text;
   }
-  if (ext === ".docx") {
-    return (await mammoth.extractRawText({ buffer })).value;
+
+  if (file.extension === ".docx") {
+    return (await mammoth.extractRawText({ buffer: file.data })).value;
   }
+
   throw new AppError("Only PDF and DOCX files can be read automatically", 400);
 };
+
 
 // returns suggestions only. The student reviews them before anything is saved.
 export const parseMyCv = async (studentId) => {

@@ -1,5 +1,6 @@
 import pool from "../../config/db.js";
 import AppError from "../../utils/AppError.js";
+import { saveFile } from "../../utils/upload.js";
 
 export const addQuestion = async (body) => {
   const { category, question, keywords, maxScore = 10 } = body;

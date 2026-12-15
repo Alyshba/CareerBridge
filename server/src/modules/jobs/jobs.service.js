@@ -1,6 +1,7 @@
 import pool from "../../config/db.js";
 import AppError from "../../utils/AppError.js";
 import { logAction } from "../../utils/audit.js";
+import { saveFile } from "../../utils/upload.js";
 
 const JOB_SELECT = `
   SELECT j.id, j.title, j.description, j.location, j.work_mode, j.duration_weeks,

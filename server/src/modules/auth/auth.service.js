@@ -2,6 +2,7 @@ import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
 import pool from "../../config/db.js";
 import AppError from "../../utils/AppError.js";
+import { saveFile } from "../../utils/upload.js";
 
 const SELF_SIGNUP_ROLES = ["student", "employer"];
 

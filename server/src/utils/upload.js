@@ -1,23 +1,11 @@
+
 import multer from "multer";
 import path from "path";
-import fs from "fs";
 import crypto from "crypto";
+import pool from "../config/db.js";
 import AppError from "./AppError.js";
 
-const uploadDir = path.resolve("uploads");
-if (!fs.existsSync(uploadDir)) {
-  fs.mkdirSync(uploadDir, { recursive: true });
-}
-
 const allowedTypes = [".pdf", ".doc", ".docx"];
-
-const storage = multer.diskStorage({
-  destination: (req, file, cb) => cb(null, uploadDir),
-  filename: (req, file, cb) => {
-    const ext = path.extname(file.originalname).toLowerCase();
-    cb(null, `${crypto.randomUUID()}${ext}`);
-  },
-});
 
 const fileFilter = (req, file, cb) => {
   const ext = path.extname(file.originalname).toLowerCase();
@@ -28,7 +16,21 @@ const fileFilter = (req, file, cb) => {
 };
 
 export const uploadDocument = multer({
-  storage,
+  storage: multer.memoryStorage(),
   fileFilter,
   limits: { fileSize: 5 * 1024 * 1024 },
 });
+
+// Saves the uploaded file in the database and returns its address.
+export const saveFile = async (file, db = pool) => {
+  const id = crypto.randomUUID();
+  const ext = path.extname(file.originalname).toLowerCase();
+
+  await db.query(
+    `INSERT INTO files (id, original_name, extension, mime_type, data)
+     VALUES ($1, $2, $3, $4, $5)`,
+    [id, file.originalname, ext, file.mimetype, file.buffer]
+  );
+
+  return `/uploads/${id}`;
+};
