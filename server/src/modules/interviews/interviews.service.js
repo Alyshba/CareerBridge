@@ -3,6 +3,7 @@ import AppError from "../../utils/AppError.js";
 import { logAction } from "../../utils/audit.js";
 import { notify } from "../../utils/notify.js";
 import { applyStatus } from "../applications/applications.service.js";
+import { saveFile } from "../../utils/upload.js";
 
 const MODES = ["online", "onsite", "phone"];
 

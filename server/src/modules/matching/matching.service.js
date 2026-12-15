@@ -1,5 +1,6 @@
 import pool from "../../config/db.js";
 import AppError from "../../utils/AppError.js";
+import { saveFile } from "../../utils/upload.js";
 
 // skill-coverage score: how many of the job's required skills the student has
 const JOB_MATCH_SELECT = `

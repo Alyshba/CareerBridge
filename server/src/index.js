@@ -18,13 +18,16 @@ import adminRoutes from "./modules/admin/admin.route.js";
 import cvRoutes from "./modules/cv/cv.route.js";
 import matchingRoutes from "./modules/matching/matching.route.js";
 import mockRoutes from "./modules/mock/mock.route.js";
+import pool from "./config/db.js";
+import AppError from "./utils/AppError.js";
+
+
 
 const app = express();
 const port = process.env.PORT || 5000;
 
 app.use(cors());
 app.use(express.json());
-app.use("/uploads", express.static("uploads"));
 
 app.use("/api/db-test", dbTestRoutes);
 app.use("/api/auth", authRoutes);
@@ -41,6 +44,35 @@ app.use("/api/admin", adminRoutes);
 app.use("/api/cv", cvRoutes);
 app.use("/api/matching", matchingRoutes);
 app.use("/api/mock", mockRoutes);
+
+app.get("/uploads/:id", async (req, res, next) => {
+  try {
+    const result = await pool.query(
+      "SELECT original_name, mime_type, data FROM files WHERE id = $1",
+      [req.params.id]
+    );
+
+    const file = result.rows[0];
+
+    if (!file) {
+      throw new AppError("File not found", 404);
+    }
+
+    res.setHeader("Content-Type", file.mime_type || "application/octet-stream");
+
+    res.setHeader(
+      "Content-Disposition",
+      `inline; filename*=UTF-8''${encodeURIComponent(file.original_name)}`
+    );
+
+    res.setHeader("X-Content-Type-Options", "nosniff");
+
+    res.send(file.data);
+  } catch (error) {
+    next(error);
+  }
+});
+
 app.use(notFound);
 app.use(errorHandler);
 

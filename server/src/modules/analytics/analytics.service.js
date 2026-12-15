@@ -1,6 +1,7 @@
 import pool from "../../config/db.js";
 import { getProfile } from "../students/students.service.js";
 import { getEmployerDashboard } from "../applications/applications.service.js";
+import { saveFile } from "../../utils/upload.js";
 
 const STAGES = ["applied", "screening", "shortlisted", "interview", "offered", "hired", "rejected", "withdrawn"];
 

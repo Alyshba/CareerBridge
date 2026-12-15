@@ -2,6 +2,7 @@ import pool from "../../config/db.js";
 import AppError from "../../utils/AppError.js";
 import { logAction } from "../../utils/audit.js";
 import { notify } from "../../utils/notify.js";
+import { saveFile } from "../../utils/upload.js";
 
 const INTERNSHIP_SELECT = `
   SELECT i.*, j.title AS job_title, c.name AS company_name, c.owner_id AS company_owner_id,
@@ -318,6 +319,8 @@ export const submitReport = async (id, user, file) => {
   if (!file) {
     throw new AppError("Report file is required", 400);
   }
+
+  const reportPath = await saveFile(file);
   const result = await pool.query(
     `INSERT INTO final_reports (internship_id, file_path) VALUES ($1, $2)
      ON CONFLICT (internship_id) DO UPDATE
@@ -325,7 +328,7 @@ export const submitReport = async (id, user, file) => {
            reviewed_by = NULL, submitted_at = NOW()
        WHERE final_reports.status <> 'approved'
      RETURNING *`,
-    [id, `/uploads/${file.filename}`]
+    [id, reportPath]
   );
   if (result.rows.length === 0) {
     throw new AppError("Your report was already approved", 400);

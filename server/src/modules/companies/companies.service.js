@@ -1,3 +1,7 @@
+import pool from "../../config/db.js";
+import AppError from "../../utils/AppError.js";
+import { logAction } from "../../utils/audit.js";
+
 export const errorHandler = (err, req, res, next) => {
   console.error(err);
   let statusCode = err.statusCode || 500;

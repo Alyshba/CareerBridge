@@ -1,5 +1,6 @@
 import pool from "../../config/db.js";
 import AppError from "../../utils/AppError.js";
+import { saveFile } from "../../utils/upload.js";
 
 // F27: how complete is the profile?
 const buildCompleteness = (profile, educationCount, skillCount) => {
@@ -67,12 +68,19 @@ export const saveCv = async (studentId, file) => {
   if (!file) {
     throw new AppError("CV file is required", 400);
   }
+
+  const cvPath = await saveFile(file);
+
   await pool.query(
     "UPDATE student_profiles SET cv_path = $1, updated_at = NOW() WHERE user_id = $2",
-    [`/uploads/${file.filename}`, studentId]
+    [cvPath, studentId]
   );
+
   return getProfile(studentId);
 };
+
+
+
 
 export const addEducation = async (studentId, body) => {
   const { institution, degree, fieldOfStudy, startYear, endYear, cgpa } = body;

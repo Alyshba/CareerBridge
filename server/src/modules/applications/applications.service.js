@@ -2,6 +2,7 @@ import pool from "../../config/db.js";
 import AppError from "../../utils/AppError.js";
 import { logAction } from "../../utils/audit.js";
 import { notify } from "../../utils/notify.js";
+import { saveFile } from "../../utils/upload.js";
 
 // F10: allowed moves in the hiring pipeline
 // Other moves happen elsewhere: interview (scheduling), offered (offer upload), hired (offer accepted)
@@ -70,7 +71,7 @@ export const applyToJob = async (studentId, body, file) => {
     throw new AppError("The deadline for this job has passed", 400);
   }
 
-  let cvPath = file ? `/uploads/${file.filename}` : null;
+  let cvPath = file ? await saveFile(file) : null;
   if (!cvPath) {
     const profile = await pool.query(
       "SELECT cv_path FROM student_profiles WHERE user_id = $1",

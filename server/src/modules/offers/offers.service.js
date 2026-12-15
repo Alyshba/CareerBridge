@@ -3,6 +3,7 @@ import AppError from "../../utils/AppError.js";
 import { logAction } from "../../utils/audit.js";
 import { notify } from "../../utils/notify.js";
 import { applyStatus } from "../applications/applications.service.js";
+import { saveFile } from "../../utils/upload.js";
 
 export const createOffer = async (employerId, applicationId, file) => {
   if (!applicationId) {
@@ -30,11 +31,11 @@ export const createOffer = async (employerId, applicationId, file) => {
     if (application.status !== "interview") {
       throw new AppError("The applicant must be at the interview stage", 400);
     }
-
+    const offerPath = await saveFile(file, client);
     const result = await client.query(
       `INSERT INTO offers (application_id, offer_letter_path)
        VALUES ($1, $2) RETURNING *`,
-      [applicationId, `/uploads/${file.filename}`]
+      [applicationId, offerPath]
     );
     await applyStatus(client, applicationId, "interview", "offered", employerId, "Offer sent");
     await logAction(employerId, "offer_created", "offer", result.rows[0].id, null, client);
