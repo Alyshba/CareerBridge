@@ -22,7 +22,6 @@ import pool from "./config/db.js";
 import AppError from "./utils/AppError.js";
 
 
-
 const app = express();
 const port = process.env.PORT || 5000;
 
