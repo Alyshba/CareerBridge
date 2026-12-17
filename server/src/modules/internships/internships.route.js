@@ -1,7 +1,7 @@
 import { Router } from "express";
 import {
   list, getOne, decide, assign, listLogbook, addLogbook, reviewLogbook,
-  listAttendance, addAttendance, addEvaluation, submitReport, reviewReport, addFeedback,
+  listAttendance, addAttendance, addEvaluation, submitReport, reviewReport, addFeedback, staff,
 } from "./internships.controller.js";
 import { protect, allowRoles } from "../../middleware/auth.js";
 import { uploadDocument } from "../../utils/upload.js";
@@ -11,6 +11,7 @@ const router = Router();
 router.use(protect);
 
 router.get("/", list);
+router.get("/staff", allowRoles("coordinator"), staff);
 router.get("/:id", getOne);
 router.patch("/:id/decision", allowRoles("coordinator"), decide);
 router.patch("/:id/supervisors", allowRoles("coordinator"), assign);

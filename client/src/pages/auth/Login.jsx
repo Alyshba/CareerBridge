@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "../../context/AuthContext";
+import { Link } from "react-router-dom";
 
 const Login = () => {
   const { login } = useAuth();
@@ -43,6 +44,9 @@ const Login = () => {
         <button className="btn" type="submit" disabled={loading}>
           {loading ? "Signing in..." : "Sign in"}
         </button>
+        <p>
+          New here? <Link to="/register">Create an account</Link>
+        </p>
       </form>
     </div>
   );
