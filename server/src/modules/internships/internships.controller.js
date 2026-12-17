@@ -22,3 +22,4 @@ export const addEvaluation = handle((req) => service.submitEvaluation(req.params
 export const submitReport = handle((req) => service.submitReport(req.params.id, req.user, req.file), "Report submitted", 201);
 export const reviewReport = handle((req) => service.reviewReport(req.params.id, req.user, req.body), "Report reviewed");
 export const addFeedback = handle((req) => service.submitFeedback(req.params.id, req.user, req.body), "Feedback saved", 201);
+export const staff = handle(() => service.listStaff(), "Staff");

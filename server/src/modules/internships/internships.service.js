@@ -396,3 +396,12 @@ export const submitFeedback = async (id, user, body) => {
   );
   return result.rows[0];
 };
+
+export const listStaff = async () => {
+  const result = await pool.query(
+    `SELECT id, full_name, email, role FROM users
+     WHERE role IN ('employer', 'evaluator') AND is_active = TRUE
+     ORDER BY role, full_name`
+  );
+  return result.rows;
+};
