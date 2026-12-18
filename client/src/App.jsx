@@ -27,12 +27,30 @@ import Stats from "./pages/analytics/Stats";
 import Funnel from "./pages/analytics/Funnel";
 import Reports from "./pages/analytics/Reports";
 import Mock from "./pages/mock/Mock";
+import { useEffect, useState } from "react";
+import Loader from "./components/Loader";
+import NotFound from "./pages/NotFound";
+import Home from "./pages/Home";
 
 const only = (roles, page) => <ProtectedRoute roles={roles}>{page}</ProtectedRoute>;
 
 function App() {
+  const [splash, setSplash] = useState(() => !sessionStorage.getItem("splashDone"));
+
+  useEffect(() => {
+    if (!splash) return;
+    const timer = setTimeout(() => {
+      sessionStorage.setItem("splashDone", "1");
+      setSplash(false);
+    }, 1400);
+    return () => clearTimeout(timer);
+  }, [splash]);
+
+  if (splash) return <Loader full text="Welcome to CareerBridge" />;
+
   return (
     <Routes>
+      <Route path="/" element={<Home />} />
       <Route path="/login" element={<Login />} />
       <Route path="/register" element={<Register />} />
       <Route path="/not-allowed" element={<NotAllowed />} />
@@ -73,7 +91,7 @@ function App() {
         <Route path="/mock" element={only(["student"], <Mock />)} />
         {/* more pages are added here in the next batches */}
       </Route>
-      <Route path="*" element={<Navigate to="/login" replace />} />
+        <Route path="*" element={<NotFound />} />
     </Routes>
   );
 }
