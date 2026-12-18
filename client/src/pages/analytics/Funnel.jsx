@@ -1,5 +1,5 @@
 import useApi from "../../hooks/useApi";
-import { Async, BarChart, Card, PageHeader, Stat } from "../../components/ui";
+import { Async, AreaChart, BarChart, Card, PageHeader, Stat } from "../../components/ui";
 import { formatDate } from "../../utils/format";
 
 export default function Funnel() {
@@ -11,19 +11,14 @@ export default function Funnel() {
         {(d) => (
           <>
             <div className="stats">
-              <Stat label="Hire rate" value={`${d.hireRatePercent}%`} />
+              <Stat label="Hire rate" value={`${d.hireRatePercent}%`} icon="filter" tone="green" />
             </div>
             <div className="grid-2">
               <Card title="Application funnel">
                 <BarChart data={d.funnel} labelKey="stage" valueKey="count" />
               </Card>
               <Card title="Applications per day (last 30 days)">
-                <BarChart
-                  data={d.applicationsPerDay.map((r) => ({ day: formatDate(r.day), count: r.count }))}
-                  labelKey="day"
-                  valueKey="count"
-                  color="#0e7c86"
-                />
+                <AreaChart data={d.applicationsPerDay.map((r) => ({ day: formatDate(r.day), count: r.count }))} labelKey="day" valueKey="count" />
               </Card>
             </div>
           </>
