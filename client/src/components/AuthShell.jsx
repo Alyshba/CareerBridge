@@ -18,7 +18,6 @@ export default function AuthShell({ title, subtitle, children, footer }) {
             <li>Log your weeks and get evaluated</li>
           </ul>
         </div>
-        <p className="auth-foot">CareerBridge | Group 10</p>
         <div className="orb orb-1" />
         <div className="orb orb-2" />
         <div className="orb orb-3" />

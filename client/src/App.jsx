@@ -42,7 +42,7 @@ function App() {
     const timer = setTimeout(() => {
       sessionStorage.setItem("splashDone", "1");
       setSplash(false);
-    }, 1400);
+    }, 1000);
     return () => clearTimeout(timer);
   }, [splash]);
 
