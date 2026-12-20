@@ -1,5 +1,5 @@
 -- CareerBridge schema (PostgreSQL). Re-running this wipes all data: DEV ONLY.
-DROP TABLE IF EXISTS mock_answers, mock_attempts, mock_questions, audit_logs, notifications,
+DROP TABLE IF EXISTS files,mock_answers, mock_attempts, mock_questions, audit_logs, notifications,
   internship_feedback, final_reports, evaluations, attendance_records, logbook_entries,
   internship_approval_history, internships, offers, interview_feedback, interviews,
   application_status_history, applications, saved_jobs, job_skills, job_postings, companies,
@@ -278,6 +278,15 @@ CREATE TABLE mock_answers (
   question_id INT NOT NULL REFERENCES mock_questions(id),
   answer_text TEXT,
   score INT NOT NULL DEFAULT 0
+);
+
+CREATE TABLE files (
+  id UUID PRIMARY KEY,
+  original_name VARCHAR(255) NOT NULL,
+  extension VARCHAR(10) NOT NULL,
+  mime_type VARCHAR(100),
+  data BYTEA NOT NULL,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
 -- ===== INDEXES (make searches faster) =====
