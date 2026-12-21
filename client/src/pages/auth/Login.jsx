@@ -5,7 +5,6 @@ import AuthShell from "../../components/AuthShell";
 import { Alert } from "../../components/ui";
 import { getError } from "../../hooks/useApi";
 
-const DEMOS = ["student", "employer", "coordinator", "evaluator", "admin"];
 
 export default function Login() {
   const { login } = useAuth();
@@ -54,14 +53,6 @@ export default function Login() {
           {loading ? "Signing in..." : "Sign in"}
         </button>
       </form>
-      <div className="demo-row">
-        <p>Try a demo account (password: Password123)</p>
-        {DEMOS.map((r) => (
-          <button key={r} type="button" className="demo-chip" onClick={() => setForm({ email: `${r}@careerbridge.test`, password: "Password123" })}>
-            {r}
-          </button>
-        ))}
-      </div>
     </AuthShell>
   );
 }
